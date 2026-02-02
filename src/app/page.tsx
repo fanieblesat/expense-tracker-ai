@@ -5,12 +5,12 @@ import {
   useExpenses,
   useFilteredExpenses,
   useExpenseStats,
-  exportToCSV,
 } from "@/hooks/useExpenses";
 import { ExpenseFilters } from "@/types/expense";
 import ExpenseForm from "@/components/ExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import Dashboard from "@/components/Dashboard";
+import ExportModal from "@/components/ExportModal";
 
 type Tab = "dashboard" | "expenses" | "add";
 
@@ -25,6 +25,7 @@ export default function Home() {
     dateTo: "",
   });
   const [toast, setToast] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
 
   const filtered = useFilteredExpenses(expenses, filters);
   const stats = useExpenseStats(expenses);
@@ -59,11 +60,14 @@ export default function Home() {
           </p>
         </div>
         <button
-          onClick={() => exportToCSV(expenses)}
+          onClick={() => setExportOpen(true)}
           disabled={expenses.length === 0}
-          className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:opacity-40"
+          className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:opacity-40"
         >
-          Export CSV
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export Data
         </button>
       </header>
 
@@ -139,6 +143,12 @@ export default function Home() {
           />
         </div>
       )}
+
+      <ExportModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        expenses={expenses}
+      />
 
       {/* Toast */}
       {toast && (

@@ -112,20 +112,3 @@ export function useExpenseStats(expenses: Expense[]) {
     return { total, monthlyTotal, topCategory, categoryData, monthlyTrend };
   }, [expenses]);
 }
-
-export function exportToCSV(expenses: Expense[]) {
-  const header = "Date,Category,Description,Amount\n";
-  const rows = expenses
-    .map(
-      (e) =>
-        `${e.date},${e.category},"${e.description.replace(/"/g, '""')}",${e.amount.toFixed(2)}`
-    )
-    .join("\n");
-  const blob = new Blob([header + rows], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `expenses-${new Date().toISOString().split("T")[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
