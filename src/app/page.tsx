@@ -5,18 +5,20 @@ import {
   useExpenses,
   useFilteredExpenses,
   useExpenseStats,
-  exportToCSV,
 } from "@/hooks/useExpenses";
+import { useCloudExport } from "@/hooks/useCloudExport";
 import { ExpenseFilters } from "@/types/expense";
 import ExpenseForm from "@/components/ExpenseForm";
 import ExpenseList from "@/components/ExpenseList";
 import Dashboard from "@/components/Dashboard";
+import CloudExportHub from "@/components/CloudExportHub";
 
 type Tab = "dashboard" | "expenses" | "add";
 
 export default function Home() {
   const { expenses, loaded, addExpense, updateExpense, deleteExpense } =
     useExpenses();
+  const cloudExport = useCloudExport(expenses);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<ExpenseFilters>({
     search: "",
@@ -25,6 +27,7 @@ export default function Home() {
     dateTo: "",
   });
   const [toast, setToast] = useState("");
+  const [exportHubOpen, setExportHubOpen] = useState(false);
 
   const filtered = useFilteredExpenses(expenses, filters);
   const stats = useExpenseStats(expenses);
@@ -48,6 +51,8 @@ export default function Home() {
     { key: "add", label: "Add", icon: "M12 4v16m8-8H4" },
   ];
 
+  const connectedServices = cloudExport.services.filter((s) => s.connected).length;
+
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header */}
@@ -59,11 +64,29 @@ export default function Home() {
           </p>
         </div>
         <button
-          onClick={() => exportToCSV(expenses)}
+          onClick={() => setExportHubOpen(true)}
           disabled={expenses.length === 0}
-          className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 disabled:opacity-40"
+          className="group flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:from-indigo-700 hover:to-purple-700 hover:shadow-md active:scale-[0.98] disabled:opacity-40"
         >
-          Export CSV
+          <svg
+            className="h-4 w-4 transition group-hover:scale-110"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
+            />
+          </svg>
+          Export Hub
+          {connectedServices > 0 && (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold">
+              {connectedServices}
+            </span>
+          )}
         </button>
       </header>
 
@@ -139,6 +162,28 @@ export default function Home() {
           />
         </div>
       )}
+
+      {/* Cloud Export Hub */}
+      <CloudExportHub
+        open={exportHubOpen}
+        onClose={() => setExportHubOpen(false)}
+        expenses={expenses}
+        history={cloudExport.history}
+        services={cloudExport.services}
+        shares={cloudExport.shares}
+        schedules={cloudExport.schedules}
+        toggleServiceConnection={cloudExport.toggleServiceConnection}
+        toggleAutoSync={cloudExport.toggleAutoSync}
+        syncToService={cloudExport.syncToService}
+        exportWithTemplate={cloudExport.exportWithTemplate}
+        sendEmailExport={cloudExport.sendEmailExport}
+        createShareLink={cloudExport.createShareLink}
+        revokeShareLink={cloudExport.revokeShareLink}
+        createSchedule={cloudExport.createSchedule}
+        toggleSchedule={cloudExport.toggleSchedule}
+        deleteSchedule={cloudExport.deleteSchedule}
+        clearHistory={cloudExport.clearHistory}
+      />
 
       {/* Toast */}
       {toast && (
