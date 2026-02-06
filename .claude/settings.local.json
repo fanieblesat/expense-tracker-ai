@@ -2,7 +2,16 @@
   "permissions": {
     "allow": [
       "Bash(npx next build:*)",
-      "Bash(npm run dev:*)"
+      "Bash(npm run dev:*)",
+      "Bash(git checkout:*)",
+      "Bash(tree:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(gh auth status:*)",
+      "Bash(npm run build:*)",
+      "Bash(xdg-open:*)",
+      "Bash(open http://localhost:3000)",
+      "Bash(git worktree:*)"
     ]
   }
 }
